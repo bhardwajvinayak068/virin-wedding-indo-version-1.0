@@ -2,21 +2,22 @@
 
 import React, { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import { palette, alpha } from "@/lib/palette";
 
 interface RoyalPreloaderProps {
   onComplete?: () => void;
 }
 
+// The first 1.2s. Same maroon velvet and spotlight as the envelope screen behind it,
+// so when this fades the velvet simply stays and the envelope rises into the light.
 export default function RoyalPreloader({ onComplete }: RoyalPreloaderProps) {
   const [visible, setVisible] = useState(true);
 
   useEffect(() => {
-    // 1.2s entrance choreography
     const timer = setTimeout(() => {
       setVisible(false);
       if (onComplete) onComplete();
     }, 1200);
-
     return () => clearTimeout(timer);
   }, [onComplete]);
 
@@ -25,59 +26,63 @@ export default function RoyalPreloader({ onComplete }: RoyalPreloaderProps) {
       {visible && (
         <motion.div
           initial={{ opacity: 1 }}
-          exit={{ opacity: 0, scale: 1.03 }}
-          transition={{ duration: 0.65, ease: [0.25, 1, 0.35, 1] }}
-          className="fixed inset-0 z-[100000] flex flex-col items-center justify-center bg-[#FAF7F2] select-none pointer-events-auto"
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.6, ease: "easeOut" }}
+          data-preloader
+          className="pointer-events-auto fixed inset-0 z-[100000] flex select-none flex-col items-center justify-center"
+          style={{
+            backgroundColor: palette.velvet,
+            backgroundImage: `radial-gradient(ellipse 75% 55% at 50% 46%, ${palette.velvetLift} 0%, ${palette.velvet} 55%, ${palette.velvetDeep} 100%)`,
+          }}
         >
-          {/* Subtle Golden Ambient Aura */}
-          <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(255,248,225,0.85)_0%,rgba(240,230,215,0.7)_60%,rgba(226,215,199,0.9)_100%)]" />
-
-          {/* Center Emblem Container */}
-          <div className="relative z-10 flex flex-col items-center text-center px-6">
-            {/* Rotating Sacred Concentric Ring */}
-            <div className="relative w-28 h-28 sm:w-32 sm:h-32 flex items-center justify-center mb-6">
+          <div className="relative z-10 flex flex-col items-center px-6 text-center">
+            {/* gold monogram in two slow rings */}
+            <div className="relative mb-7 flex h-28 w-28 items-center justify-center">
               <motion.div
                 animate={{ rotate: 360 }}
-                transition={{ duration: 16, repeat: Infinity, ease: "linear" }}
-                className="absolute inset-0 rounded-full border border-amber-400/40 border-dashed"
+                transition={{ duration: 18, repeat: Infinity, ease: "linear" }}
+                className="absolute inset-0 rounded-full border border-dashed"
+                style={{ borderColor: alpha(palette.gold[400], 0.45) }}
               />
               <motion.div
                 animate={{ rotate: -360 }}
-                transition={{ duration: 22, repeat: Infinity, ease: "linear" }}
-                className="absolute inset-2 rounded-full border border-amber-300/60"
+                transition={{ duration: 24, repeat: Infinity, ease: "linear" }}
+                className="absolute inset-2 rounded-full border"
+                style={{ borderColor: alpha(palette.gold[300], 0.6) }}
               />
-              <div className="relative w-20 h-20 rounded-full bg-gradient-to-br from-[#FFFDF9] to-[#F5EEDB] border border-amber-400/60 flex items-center justify-center shadow-md">
-                <span className="font-serif text-2xl font-bold text-amber-900 tracking-wider">
-                  VR
-                </span>
-              </div>
+              <motion.span
+                initial={{ opacity: 0, scale: 0.9 }}
+                animate={{ opacity: 1, scale: 1 }}
+                transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
+                className="font-display text-3xl italic"
+                style={{ color: palette.gold[300] }}
+              >
+                V<span className="mx-0.5 text-lg not-italic" style={{ color: palette.gold[500] }}>&amp;</span>R
+              </motion.span>
             </div>
 
-            {/* Sacred Vedic Liturgy */}
             <motion.div
               initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.15, duration: 0.5 }}
+              transition={{ delay: 0.15, duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
               className="space-y-2"
             >
-              <p className="font-sanskrit text-base sm:text-lg text-amber-900 tracking-wider font-normal">
+              <p className="font-sanskrit text-base" style={{ color: palette.gold[300] }}>
                 ॥ श्री गणेशाय नमः ॥
               </p>
-              <h1 className="font-display text-2xl sm:text-3xl italic text-[#2C2225] font-light">
+              <p className="font-display text-2xl font-light italic" style={{ color: palette.ivory }}>
                 Vinayak &amp; Ririn
-              </h1>
-              <p className="font-body text-[10px] sm:text-[11px] uppercase tracking-widest3 text-amber-800 font-semibold pt-1">
-                Royal Wedding Patrika &middot; 2027
               </p>
             </motion.div>
 
-            {/* Minimal Gold Progress Filament */}
-            <div className="mt-8 w-36 h-[2px] bg-amber-200/50 rounded-full overflow-hidden">
+            {/* fine gold filament */}
+            <div className="mt-8 h-px w-32 overflow-hidden" style={{ backgroundColor: alpha(palette.gold[300], 0.2) }}>
               <motion.div
                 initial={{ x: "-100%" }}
                 animate={{ x: "100%" }}
                 transition={{ duration: 1.1, ease: "easeInOut", repeat: Infinity }}
-                className="w-1/2 h-full bg-gradient-to-r from-amber-400 to-amber-600 rounded-full"
+                className="h-full w-1/2"
+                style={{ background: `linear-gradient(90deg, transparent, ${palette.gold[300]}, transparent)` }}
               />
             </div>
           </div>

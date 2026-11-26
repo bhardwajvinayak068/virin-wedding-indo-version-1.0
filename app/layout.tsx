@@ -1,18 +1,18 @@
 import type { Metadata, Viewport } from "next";
-import { Playfair_Display, Jost, Rozha_One, Cinzel } from "next/font/google";
+import { Playfair_Display, Jost, Rozha_One, Tiro_Devanagari_Hindi } from "next/font/google";
 import { MotionConfig } from "framer-motion";
 import "./globals.css";
 
+// Both are variable fonts: one file per style covers every weight,
+// so semibold/bold text renders true instead of browser-faked.
 const display = Playfair_Display({
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
   style: ["normal", "italic"],
   variable: "--font-display",
 });
 
 const body = Jost({
   subsets: ["latin"],
-  weight: ["300", "400", "500"],
   variable: "--font-body",
 });
 
@@ -22,10 +22,14 @@ const rozha = Rozha_One({
   variable: "--font-rozha",
 });
 
-const cinzel = Cinzel({
-  subsets: ["latin"],
-  weight: ["400", "600", "700"],
-  variable: "--font-cinzel",
+// Calligraphic italic used only for the large Hindi day numerals in the timeline.
+// Decorative, so it is not preloaded and never blocks first paint.
+const tiro = Tiro_Devanagari_Hindi({
+  subsets: ["devanagari"],
+  weight: ["400"],
+  style: ["italic"],
+  variable: "--font-tiro",
+  preload: false,
 });
 
 export const viewport: Viewport = {
@@ -85,13 +89,17 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className={`${display.variable} ${body.variable} ${rozha.variable} ${cinzel.variable}`}>
+    <html lang="en" className={`${display.variable} ${body.variable} ${rozha.variable} ${tiro.variable}`}>
       <head>
-        <link rel="preload" as="image" href="/images/couple-hero.webp" fetchPriority="high" />
-        <link rel="preload" as="image" href="/images/royal-wax-seal.webp" fetchPriority="high" />
-        <link rel="preload" as="image" href="/images/embossed-paper.webp" fetchPriority="high" />
+        {/* With scripting off, skip the envelope and show every section. */}
+        <noscript
+          dangerouslySetInnerHTML={{
+            __html:
+              "<style>[data-gateway],[data-preloader]{display:none!important}main{max-height:none!important;overflow-y:visible!important}[style*='opacity:0']{opacity:1!important;transform:none!important}</style>",
+          }}
+        />
       </head>
-      <body className="font-body bg-[#FAF7F2] text-[#2C2225] antialiased selection:bg-amber-200 selection:text-amber-950">
+      <body className="font-body bg-paper text-ink antialiased selection:bg-amber-200 selection:text-amber-950">
         <MotionConfig reducedMotion="user">
           {children}
         </MotionConfig>

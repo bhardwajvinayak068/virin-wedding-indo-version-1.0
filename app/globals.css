@@ -2,6 +2,14 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Colours come from lib/palette.ts through Tailwind's theme(); no literals here. */
+
+html,
+body {
+  /* clip, never hidden: hidden makes a scroll container and breaks sticky */
+  overflow-x: clip;
+}
+
 html {
   scroll-behavior: auto;
   scrollbar-width: none; /* Firefox */
@@ -9,14 +17,33 @@ html {
 }
 
 body {
-  background-color: #fffdf9;
-  color: #3a2c30;
+  background-color: theme("colors.paper");
+  color: theme("colors.ink");
   overscroll-behavior: none;
 }
 
+/* One focus ring for every interactive element: 2px ink-gold, shown instantly. */
+:where(a, button, input, textarea, select, summary, [tabindex]):focus-visible {
+  outline: 2px solid theme("colors.amber.800");
+  outline-offset: 3px;
+  transition: none;
+}
+
+/* Paper grain: one static noise tile at ~4% over the whole page so flat
+   cream fills read as card stock, not CSS. Rasterised once; no per-frame cost. */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  pointer-events: none;
+  opacity: 0.045;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.17 0 0 0 0 0.13 0 0 0 0 0.10 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
 ::selection {
-  background-color: #e8c5ce;
-  color: #3a2c30;
+  background-color: theme("colors.amber.200");
+  color: theme("colors.ink");
 }
 
 /* scrollbar hidden, scrolling still fully functional */
@@ -30,10 +57,24 @@ body {
 }
 
 .text-shadow-soft {
-  text-shadow: 0 2px 24px rgba(58, 44, 48, 0.25);
+  text-shadow: 0 2px 24px theme("colors.ink / 25%");
 }
 
-h1, h2, h3 {
+/* Pressed-into-paper text for the RSVP reply card */
+.letterpress {
+  text-shadow: 0 1px 0 theme("colors.card / 85%");
+}
+
+/* Display heads never overflow their column, at any width */
+h1,
+h2,
+h3 {
+  overflow-wrap: break-word;
+  min-width: 0;
+  /* No lone word on the last line of a heading */
+  text-wrap: balance;
+}
+h3 {
   text-wrap: balance;
 }
 p {
@@ -113,5 +154,17 @@ p {
     transform: none !important;
     filter: none !important;
     clip-path: none !important;
+  }
+}
+
+/* Reduced motion: every animation and transition collapses to an instant change. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }

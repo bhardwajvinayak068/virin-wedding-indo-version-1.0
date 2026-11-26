@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import { motion, useMotionValue, useSpring } from "framer-motion";
+import { palette, alpha } from "@/lib/palette";
 
 export default function CustomCursor() {
   const [enabled, setEnabled] = useState(false);
@@ -103,16 +104,16 @@ export default function CustomCursor() {
               : 28,
           backgroundColor:
             cursorState === "view"
-              ? "rgba(255, 253, 249, 0.85)"
+              ? alpha(palette.card, 0.85)
               : cursorState === "interactive" || cursorState === "seal"
-              ? "rgba(212, 175, 55, 0.06)"
-              : "rgba(212, 175, 55, 0.03)",
+              ? alpha(palette.leaf, 0.06)
+              : alpha(palette.leaf, 0.03),
           borderColor:
             cursorState === "view"
-              ? "rgba(180, 130, 40, 0.8)"
+              ? alpha(palette.gold[500], 0.8)
               : cursorState === "interactive" || cursorState === "seal"
-              ? "rgba(212, 175, 55, 0.65)"
-              : "rgba(212, 175, 55, 0.35)",
+              ? alpha(palette.leaf, 0.65)
+              : alpha(palette.leaf, 0.35),
           borderWidth: 1.5,
           scale: 1,
         }}
@@ -122,7 +123,7 @@ export default function CustomCursor() {
           <motion.span
             initial={{ opacity: 0, scale: 0.8 }}
             animate={{ opacity: 1, scale: 1 }}
-            className="font-serif text-[10px] font-bold tracking-widest uppercase text-amber-900 select-none text-center leading-none"
+            className="font-serif text-sm font-bold text-amber-900 select-none text-center leading-none"
           >
             VIEW
           </motion.span>

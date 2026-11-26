@@ -963,18 +963,6 @@ export default function FreshInvitationPage() {
             )}
           </div>
 
-          {/* Shagun Bank Details */}
-          <div className="mt-12 rounded-3xl border border-amber-400/40 bg-white p-7 shadow-md text-center">
-            <p className="font-body text-xs uppercase tracking-widest2 text-amber-800 font-semibold">
-              ॥ शगुन एवं शुभेच्छा ॥ &middot; Shagun &amp; Blessings
-            </p>
-            <p className="mt-2 font-body text-xs text-[#23181C]/70">
-              For loved ones wishing to bestow their blessings from afar:
-            </p>
-            <div className="mt-4 text-xs font-mono bg-amber-50/60 p-3.5 rounded-xl border border-amber-200 text-[#23181C]/80 inline-block">
-              Bank: BANK RAKYAT INDONESIA &middot; A/C: 323001031687534 &middot; RIRIN OKTOLINDA SARAGIH
-            </div>
-          </div>
         </div>
       </section>
 
