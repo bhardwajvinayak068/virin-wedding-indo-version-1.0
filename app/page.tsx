@@ -83,6 +83,9 @@ const RSVP_PETALS = Array.from({ length: 16 }, (_, i) => ({
   c: i % 3 === 0 ? palette.gold[400] : i % 3 === 1 ? palette.rose : palette.ember,
 }));
 
+// Background shehnai: soft enough to sit under the page, never over a guest's own sound.
+const MUSIC_VOLUME = 0.22;
+
 const CONTACTS = [
   {
     name: "Vinayak Bhardwaj",
@@ -138,17 +141,7 @@ const WEDDING_TIMESTAMP = new Date("2027-01-16T19:30:00+05:30").getTime();
 export default function MasterWeddingWebsite() {
   // Opening State (Pinterest Diagonal Flaps Unboxing & Royal Envelope Gateway)
   const [isUnsealed, setIsUnsealed] = useState(false);
-  const [isOpened, setIsOpened] = useState(false);
-  const [isAnimating, setIsAnimating] = useState(false);
-  const [flash, setFlash] = useState(false);
 
-  // Parallax Tilt & Dynamic 24K Specular Sheen for Invitation Card
-  const [tilt, setTilt] = useState({ x: 0, y: 0 });
-  const [lightPos, setLightPos] = useState({ x: 50, y: 50 });
-  const [sealGlint, setSealGlint] = useState({ x: 40, y: 40 });
-
-  const cardRef = useRef<HTMLDivElement>(null);
-  const sealRef = useRef<HTMLButtonElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   // Active Burst Particles (Wax fracture shards & celebration marigolds)
@@ -373,31 +366,6 @@ export default function MasterWeddingWebsite() {
     };
   }, []);
 
-  // Trigger: 38 Golden Wax Shards on Unsealing
-  const triggerWaxFracture = useCallback((cx: number, cy: number) => {
-    const burst: any[] = [];
-    const colors = [palette.gold[200], palette.gold[400], palette.gold[500], palette.gold[300], palette.card, palette.gold[600]];
-    for (let i = 0; i < 42; i++) {
-      const angle = (Math.PI * 2 * i) / 42 + (Math.random() - 0.5) * 0.4;
-      const speed = 4 + Math.random() * 8.5;
-      burst.push({
-        x: cx + (Math.random() - 0.5) * 20,
-        y: cy + (Math.random() - 0.5) * 20,
-        vx: Math.cos(angle) * speed,
-        vy: Math.sin(angle) * speed - 2.5,
-        size: Math.random() * 6 + 3,
-        rot: Math.random() * Math.PI * 2,
-        vRot: (Math.random() - 0.5) * 0.35,
-        opacity: 1,
-        color: colors[Math.floor(Math.random() * colors.length)],
-        isShard: true,
-        life: 0,
-        maxLife: Math.floor(Math.random() * 25 + 50),
-      });
-    }
-    burstParticlesRef.current.push(...burst);
-  }, []);
-
   // Trigger: Auspicious Marigold & Rose Shower on Blessing / RSVP
   const triggerCelebrationShower = useCallback(() => {
     const burst: any[] = [];
@@ -420,49 +388,6 @@ export default function MasterWeddingWebsite() {
       });
     }
     burstParticlesRef.current.push(...burst);
-  }, []);
-
-  // Web Audio Chime Synthesis (Tactile wax snap + 5-note sacred temple chime)
-  const playSacredUnsealSound = useCallback(() => {
-    try {
-      const AudioCtx =
-        window.AudioContext ||
-        (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
-      if (!AudioCtx) return;
-      const ctx = new AudioCtx();
-      if (ctx.state === "suspended") ctx.resume();
-      const now = ctx.currentTime;
-
-      // Tactile physical wax fracture snap
-      const snap = ctx.createOscillator();
-      const snapG = ctx.createGain();
-      snap.type = "triangle";
-      snap.frequency.setValueAtTime(260, now);
-      snap.frequency.exponentialRampToValueAtTime(35, now + 0.07);
-      snapG.gain.setValueAtTime(0.4, now);
-      snapG.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
-      snap.connect(snapG);
-      snapG.connect(ctx.destination);
-      snap.start(now);
-      snap.stop(now + 0.08);
-
-      // Pentatonic temple bell chord
-      [369.99, 466.16, 554.37, 739.99, 932.33].forEach((freq, i) => {
-        const osc = ctx.createOscillator();
-        const g = ctx.createGain();
-        osc.type = "sine";
-        osc.frequency.setValueAtTime(freq, now + i * 0.08);
-        g.gain.setValueAtTime(0, now + i * 0.08);
-        g.gain.linearRampToValueAtTime(0.12, now + i * 0.08 + 0.03);
-        g.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.08 + 2.2);
-        osc.connect(g);
-        g.connect(ctx.destination);
-        osc.start(now + i * 0.08);
-        osc.stop(now + i * 0.08 + 2.3);
-      });
-    } catch {
-      // AudioContext unavailable
-    }
   }, []);
 
   // Auspicious High Harmonic Temple Bell Chime for Blessings
@@ -538,39 +463,10 @@ export default function MasterWeddingWebsite() {
   }, []);
 
 
-  // Handle Pinterest-Style Unsealing
-  const handleUnseal = () => {
-    if (isAnimating || isOpened) return;
-    setIsAnimating(true);
-    setFlash(true);
-    playSacredUnsealSound();
-
-    if (sealRef.current) {
-      const rect = sealRef.current.getBoundingClientRect();
-      triggerWaxFracture(rect.left + rect.width / 2, rect.top + rect.height / 2);
-    } else {
-      triggerWaxFracture(window.innerWidth / 2, window.innerHeight / 2);
-    }
-
-    if (bgAudioRef.current) {
-      bgAudioRef.current.volume = 0.32;
-      bgAudioRef.current.play().then(() => setIsPlaying(true)).catch(() => {});
-    }
-
-    setTimeout(() => setFlash(false), 500);
-
-    // Flaps glide open smoothly in 1.25s
-    setTimeout(() => {
-      setIsOpened(true);
-      setIsAnimating(false);
-    }, 1250);
-  };
-
   const handleGatewayUnseal = () => {
     setIsUnsealed(true);
-    setIsOpened(true);
     if (bgAudioRef.current) {
-      bgAudioRef.current.volume = 0.32;
+      bgAudioRef.current.volume = MUSIC_VOLUME;
       bgAudioRef.current.play().then(() => setIsPlaying(true)).catch(() => {});
     }
   };
@@ -578,8 +474,6 @@ export default function MasterWeddingWebsite() {
   const handleReseal = () => {
     window.scrollTo({ top: 0, behavior: "instant" });
     setIsUnsealed(false);
-    setIsOpened(false);
-    setIsAnimating(false);
   };
 
   const toggleMusic = () => {
@@ -588,27 +482,8 @@ export default function MasterWeddingWebsite() {
       bgAudioRef.current.pause();
       setIsPlaying(false);
     } else {
-      bgAudioRef.current.volume = 0.32;
+      bgAudioRef.current.volume = MUSIC_VOLUME;
       bgAudioRef.current.play().then(() => setIsPlaying(true)).catch(() => {});
-    }
-  };
-
-  // 3D Mouse Parallax & Dynamic Specular Sheen on Invitation Card
-  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    if (isOpened || isAnimating || !cardRef.current) return;
-    const rect = cardRef.current.getBoundingClientRect();
-    const x = (e.clientX - rect.left) / rect.width;
-    const y = (e.clientY - rect.top) / rect.height;
-    setTilt({ x: (y - 0.5) * -11, y: (x - 0.5) * 11 });
-    setLightPos({ x: x * 100, y: y * 100 });
-    setSealGlint({ x: 30 + (1 - x) * 40, y: 30 + (1 - y) * 40 });
-  };
-
-  const handleMouseLeave = () => {
-    if (!isOpened && !isAnimating) {
-      setTilt({ x: 0, y: 0 });
-      setLightPos({ x: 50, y: 50 });
-      setSealGlint({ x: 40, y: 40 });
     }
   };
 
@@ -657,7 +532,7 @@ export default function MasterWeddingWebsite() {
       <audio
         ref={(el) => {
           if (el) {
-            el.volume = 0.32;
+            el.volume = MUSIC_VOLUME;
             bgAudioRef.current = el;
           }
         }}
@@ -806,16 +681,7 @@ export default function MasterWeddingWebsite() {
             {/* flowers: a bouquet spilling over the lower-left of the photo, a spray at the upper right */}
             <Bloom kind="roses" show={isUnsealed} delay={2.2} depth={0.15} className="absolute bottom-[8%] -left-[9%] z-20 w-[52%] -scale-y-100 sm:w-[46%] lg:-left-[14%]" sizes="(min-width: 1024px) 240px, 190px" />
             <Bloom kind="roses" show={isUnsealed} delay={1.9} depth={0.3} className="absolute -right-[8%] -top-[5%] z-20 w-[58%] -scale-x-100 sm:w-[50%]" sizes="(min-width: 1024px) 240px, 210px" />
-            <div
-              ref={cardRef}
-              onMouseMove={handleMouseMove}
-              onMouseLeave={handleMouseLeave}
-              className="relative z-10 aspect-[4/5] w-full"
-              style={{
-                transform: `perspective(1400px) rotateX(${tilt.x}deg) rotateY(${tilt.y}deg)`,
-                transition: "transform 0.15s ease-out",
-              }}
-            >
+            <div className="relative z-10 aspect-[4/5] w-full">
               <motion.div
                 className="absolute inset-0 overflow-hidden"
                 style={{

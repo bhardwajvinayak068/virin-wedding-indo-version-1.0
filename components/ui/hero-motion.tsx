@@ -3,17 +3,15 @@
 import Image from "next/image";
 import type { ReactNode } from "react";
 import { motion } from "framer-motion";
-import { LotusIcon } from "@/components/ui/icons";
 
 // The hero's opening sequence after the envelope opens. Every piece takes `show`
 // (the unsealed state) and a `delay`, so the page conducts them like an orchestra:
-// toran, lanterns, names, doors, flowers, then the details.
+// toran, lanterns, names, photo, flowers, then the details.
 // Only transform, opacity and clip-path move, so it stays smooth on mid-range phones.
 // Under "reduce motion" framer-motion skips the movement and shows the end state.
 
 const SILK = [0.16, 1, 0.3, 1] as const; // starts sure, settles slowly
 const INK = [0.6, 0.05, 0.3, 1] as const; // a pen stroke: hesitant start, steady draw
-const DOOR = [0.7, 0, 0.2, 1] as const; // heavy doors: slow to start, glide open
 
 /** The toran drops in on its string and then breathes in a faint breeze. */
 export function Toran({ show, className = "" }: { show: boolean; className?: string }) {
@@ -149,33 +147,5 @@ export function Rise({ show, delay = 0, children, className = "" }: { show: bool
     >
       {children}
     </motion.div>
-  );
-}
-
-/** Two temple doors over the arch photo that swing open from the centre. */
-export function ArchDoors({ show, delay = 0 }: { show: boolean; delay?: number }) {
-  return (
-    <>
-      {(["left", "right"] as const).map((side) => (
-        <motion.div
-          key={side}
-          aria-hidden
-          className={`pointer-events-none absolute inset-y-0 z-30 w-1/2 overflow-hidden bg-card ${
-            side === "left" ? "left-0 origin-left" : "right-0 origin-right"
-          }`}
-          style={{ backfaceVisibility: "hidden" }}
-          initial={{ rotateY: 0 }}
-          animate={{ rotateY: show ? (side === "left" ? -104 : 104) : 0 }}
-          transition={{ duration: 1.6, ease: DOOR, delay: show ? delay : 0 }}
-        >
-          <Image src="/images/decor/paper-gold.webp" alt="" fill sizes="220px" className="object-cover opacity-90" />
-          <div className={`absolute inset-3 border border-amber-400/70 ${side === "left" ? "border-r-0" : "border-l-0"}`} />
-          <div className={`absolute inset-y-0 w-px bg-amber-500/80 ${side === "left" ? "right-0" : "left-0"}`} />
-          <LotusIcon
-            className={`absolute top-1/2 h-6 w-6 -translate-y-1/2 text-amber-600 ${side === "left" ? "-right-3" : "-left-3"}`}
-          />
-        </motion.div>
-      ))}
-    </>
   );
 }
