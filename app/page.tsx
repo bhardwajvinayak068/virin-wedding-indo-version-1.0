@@ -10,7 +10,7 @@ import RoyalEnvelopeGateway from "@/components/RoyalEnvelopeGateway";
 import CardFanGallery from "@/components/ui/card-fan-gallery";
 import { Bloom } from "@/components/ui/bloom";
 import { WipeReveal } from "@/components/ui/wipe-reveal";
-import { Toran, HangingLantern, InkLine, Rise, ArchDoors } from "@/components/ui/hero-motion";
+import { Toran, HangingLantern, InkLine, Rise } from "@/components/ui/hero-motion";
 import { LotusIcon, ArchIcon, SparkIcon, DiyaIcon } from "@/components/ui/icons";
 import { palette, alpha } from "@/lib/palette";
 
@@ -705,7 +705,7 @@ export default function MasterWeddingWebsite() {
           ======================================================== */}
       <section className="relative overflow-hidden bg-hero-halo px-6 pb-20 pt-24 sm:pt-36 lg:flex lg:min-h-svh lg:items-center lg:pb-24 lg:pt-44">
         {/* Gold-fleck paper under everything, faint */}
-        <Image src="/images/decor/paper-gold.webp" alt="" aria-hidden fill sizes="100vw" className="pointer-events-none object-cover opacity-40" />
+        <Image src="/images/decor/paper-gold.webp" alt="" aria-hidden fill sizes="100vw" className="pointer-events-none object-cover opacity-20" />
 
         {/* Patrika border: double gold rule with lotus marks on the lower corners */}
         <div aria-hidden className="pointer-events-none absolute inset-3 z-0 border border-amber-400/70 sm:inset-5 lg:inset-8">
@@ -723,7 +723,7 @@ export default function MasterWeddingWebsite() {
         <HangingLantern show={isUnsealed} delay={0.5} swingFrom={7} className="right-5 flex sm:right-10 lg:hidden" chainClass="h-36 sm:h-48" lanternClass="h-20 sm:h-28" />
         <HangingLantern show={isUnsealed} delay={0.35} swingFrom={-6} className="left-[3%] hidden xl:flex" chainClass="h-48" lanternClass="h-36" sizes="64px" />
         <HangingLantern show={isUnsealed} delay={0.5} swingFrom={6} className="right-[3%] hidden xl:flex" chainClass="h-48" lanternClass="h-36" sizes="64px" />
-        <Bloom show={isUnsealed} delay={2.6} className="absolute -bottom-16 -right-24 hidden w-[380px] -scale-x-100 rotate-[8deg] lg:block" sizes="380px" />
+        <Bloom kind="gold" show={isUnsealed} delay={2.6} className="absolute bottom-0 right-0 hidden w-[320px] rotate-180 xl:block" sizes="320px" />
 
         <div className="relative z-10 mx-auto grid w-full max-w-6xl items-center gap-8 lg:grid-cols-[minmax(0,6fr)_minmax(0,5fr)] lg:gap-16">
           {/* Text column. On phones it dissolves (display: contents) so the order is
@@ -801,51 +801,81 @@ export default function MasterWeddingWebsite() {
             </Rise>
           </div>
 
-          {/* Arch portrait */}
-          <div className="relative order-2 mx-auto w-full max-w-[clamp(220px,calc((100svh-340px)*0.66),300px)] sm:max-w-[400px] lg:max-w-[420px]">
-            {/* Flowers around the arch: one spilling over the lower-left corner, one behind the upper right */}
-            <Bloom show={isUnsealed} delay={2.3} depth={0.2} className="absolute -bottom-[9%] -left-[30%] z-20 w-[56%] sm:-bottom-[3%] sm:w-[46%] lg:-bottom-[14%] lg:-left-[30%] lg:w-[58%] xl:-left-[44%] xl:w-[72%]" sizes="(min-width: 1024px) 400px, 260px" />
-            <Bloom show={isUnsealed} delay={2.5} depth={0.9} className="absolute -right-[24%] top-[3%] z-20 w-[60%] -scale-x-100 rotate-[-12deg] lg:-right-[30%] lg:w-[64%]" sizes="(min-width: 1024px) 280px, 190px" />
+          {/* Portrait: no frame. The photo's edges are brushed into the paper, like a painted print. */}
+          <div className="relative order-2 mx-auto w-full max-w-[clamp(260px,calc((100svh-330px)*0.8),min(94vw,360px))] sm:max-w-[440px] lg:max-w-[460px]">
+            {/* flowers: a bouquet spilling over the lower-left of the photo, a spray at the upper right */}
+            <Bloom kind="roses" show={isUnsealed} delay={2.2} depth={0.15} className="absolute bottom-[8%] -left-[9%] z-20 w-[52%] -scale-y-100 sm:w-[46%] lg:-left-[14%]" sizes="(min-width: 1024px) 240px, 190px" />
+            <Bloom kind="roses" show={isUnsealed} delay={1.9} depth={0.3} className="absolute -right-[8%] -top-[5%] z-20 w-[58%] -scale-x-100 sm:w-[50%]" sizes="(min-width: 1024px) 240px, 210px" />
             <div
               ref={cardRef}
               onMouseMove={handleMouseMove}
               onMouseLeave={handleMouseLeave}
-              className="relative z-10 aspect-[2/3] w-full overflow-hidden sm:aspect-[9/14] rounded-b-3xl rounded-t-[999px] border-[3px] border-amber-400/80 bg-card p-2 shadow-arch sm:p-2.5"
+              className="relative z-10 aspect-[4/5] w-full"
               style={{
-                perspective: "1400px",
-                transformStyle: "preserve-3d",
-                transform: `rotateX(${tilt.x}deg) rotateY(${tilt.y}deg)`,
+                transform: `perspective(1400px) rotateX(${tilt.x}deg) rotateY(${tilt.y}deg)`,
                 transition: "transform 0.15s ease-out",
               }}
             >
-              <div className="relative h-full w-full overflow-hidden rounded-b-[18px] rounded-t-[999px]" style={{ perspective: "900px" }}>
+              <motion.div
+                className="absolute inset-0 overflow-hidden"
+                style={{
+                  WebkitMaskImage: "url(/images/decor/brush-mask.webp)",
+                  maskImage: "url(/images/decor/brush-mask.webp)",
+                  WebkitMaskRepeat: "no-repeat",
+                  maskRepeat: "no-repeat",
+                  WebkitMaskPosition: "center",
+                  maskPosition: "center",
+                }}
+                initial={{ WebkitMaskSize: "40% 40%", maskSize: "40% 40%", opacity: 0 }}
+                animate={
+                  isUnsealed
+                    ? { WebkitMaskSize: "100% 100%", maskSize: "100% 100%", opacity: 1 }
+                    : { WebkitMaskSize: "40% 40%", maskSize: "40% 40%", opacity: 0 }
+                }
+                transition={{ duration: 2.2, ease: [0.16, 1, 0.3, 1], delay: isUnsealed ? 0.9 : 0 }}
+              >
                 <motion.div
                   className="absolute inset-0"
-                  initial={{ scale: 1.14 }}
-                  animate={{ scale: isUnsealed ? 1 : 1.14 }}
+                  initial={{ scale: 1.12 }}
+                  animate={{ scale: isUnsealed ? 1 : 1.12 }}
                   transition={{ duration: 3.2, ease: [0.16, 1, 0.3, 1], delay: isUnsealed ? 0.9 : 0 }}
                 >
-                  <Image
-                    src="/images/couple-hero.webp"
-                    alt="Vinayak and Ririn"
-                    fill
-                    priority
-                    sizes="(min-width: 1024px) 420px, (min-width: 640px) 400px, 340px"
-                    quality={80}
-                    className="object-cover object-[50%_25%]"
-                  />
+                  {/* a very slow breathing drift */}
+                  <motion.div
+                    className="absolute inset-0"
+                    animate={isUnsealed ? { scale: [1, 1.05], x: ["0%", "-1.2%"] } : { scale: 1, x: "0%" }}
+                    transition={{ duration: 18, repeat: Infinity, repeatType: "mirror", ease: "easeInOut", delay: 4 }}
+                  >
+                    <Image
+                      src="/images/couple-hero-graded.webp"
+                      alt="Vinayak and Ririn"
+                      fill
+                      priority
+                      sizes="(min-width: 1024px) 460px, (min-width: 640px) 440px, 360px"
+                      quality={82}
+                      className="object-cover object-[50%_34%]"
+                    />
+                  </motion.div>
                 </motion.div>
-                <ArchDoors show={isUnsealed} delay={0.9} />
-                <div className="pointer-events-none absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-night/75 to-transparent" />
-                <div className="pointer-events-none absolute inset-2 rounded-b-[14px] rounded-t-[999px] border border-amber-200/50" />
-                <div className="absolute inset-x-0 bottom-0 z-10 px-5 pb-24 pt-5 text-center sm:px-6 lg:pb-32">
-                  <p className="font-sanskrit text-sm leading-relaxed text-amber-100">
-                    &ldquo;ॐ समञ्जन्तु विश्वेदेवाः समापो हृदयानि नौ&rdquo;
-                  </p>
-                  <p className="mt-1 font-sanskrit text-xs text-amber-200">॥ सदा सौभाग्यवती भव ॥</p>
-                </div>
-              </div>
+                {/* golden light sweeping across the photo every few seconds */}
+                <motion.span
+                  aria-hidden
+                  className="pointer-events-none absolute -inset-y-[10%] left-0 z-[5] w-[55%] mix-blend-soft-light"
+                  style={{ background: "linear-gradient(105deg, transparent 0%, rgb(255 232 180 / 0) 20%, rgb(255 232 180 / 0.75) 50%, rgb(255 232 180 / 0) 80%, transparent 100%)" }}
+                  initial={{ x: "-120%", opacity: 0 }}
+                  animate={isUnsealed ? { x: ["-120%", "230%"], opacity: [0, 1, 1, 0] } : { x: "-120%", opacity: 0 }}
+                  transition={{ duration: 2.6, ease: "easeInOut", repeat: Infinity, repeatDelay: 5.5, delay: 4.2, times: [0, 0.15, 0.85, 1] }}
+                />
+              </motion.div>
             </div>
+
+            {/* the blessing, as a quiet caption under the print */}
+            <Rise show={isUnsealed} delay={2.2} className="relative z-10 mt-3 text-center">
+              <p className="font-sanskrit text-sm leading-relaxed text-amber-800">
+                &ldquo;ॐ समञ्जन्तु विश्वेदेवाः समापो हृदयानि नौ&rdquo;
+              </p>
+              <p className="mt-0.5 font-sanskrit text-xs text-amber-700">॥ सदा सौभाग्यवती भव ॥</p>
+            </Rise>
           </div>
         </div>
       </section>
@@ -876,7 +906,7 @@ export default function MasterWeddingWebsite() {
               </WipeReveal>
             </div>
 
-            <Bloom className="absolute z-20 hidden rotate-[-6deg] lg:-bottom-14 lg:block lg:-left-16 lg:w-80" sizes="(min-width: 1024px) 320px, 288px" />
+            <Bloom kind="leaves" className="absolute z-20 hidden -scale-y-100 lg:-bottom-10 lg:block lg:-left-10 lg:w-72" sizes="288px" />
 
             {/* Text block overlaps the photo */}
             <motion.div
@@ -886,7 +916,7 @@ export default function MasterWeddingWebsite() {
               transition={{ duration: 0.9, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
               className="relative z-10 mx-4 -mt-24 rounded-3xl border border-amber-200/80 bg-card p-7 shadow-paper sm:mx-10 sm:-mt-32 sm:p-10 lg:col-span-6 lg:col-start-7 lg:row-start-1 lg:-ml-20 lg:mt-0 lg:p-12"
             >
-              <Bloom kind="peony" className="absolute -right-3 -top-16 w-20 rotate-[14deg] sm:-right-14 sm:-top-20 sm:w-28" sizes="144px" />
+              <Bloom kind="roses" className="absolute -right-6 -top-16 w-24 -scale-x-100 sm:-right-10 sm:-top-16 sm:w-36" sizes="160px" />
               <MaskedHeading>
                 <h2 className="font-display text-4xl font-light italic leading-[1.05] text-ink sm:text-5xl">
                   Two Destinies, One Sacred Union
@@ -917,8 +947,8 @@ export default function MasterWeddingWebsite() {
           ======================================================== */}
       <section aria-labelledby="countdown-heading" className="relative overflow-hidden border-y border-amber-200/70 bg-paper-2 px-6 py-20 sm:py-28">
         <Image src="/images/decor/paper-gold.webp" alt="" aria-hidden fill sizes="100vw" className="pointer-events-none object-cover opacity-70" />
-        <Bloom kind="peony" className="absolute -bottom-10 -left-8 hidden w-32 rotate-[-18deg] sm:block lg:w-40" sizes="160px" />
-        <Bloom kind="peony" className="absolute -bottom-12 -right-6 hidden w-28 rotate-[30deg] sm:block lg:w-36" sizes="144px" />
+        <Bloom kind="gold" className="absolute bottom-0 left-0 hidden w-28 -scale-y-100 sm:block" sizes="112px" />
+        <Bloom kind="gold" className="absolute bottom-0 right-0 hidden w-28 rotate-180 sm:block" sizes="112px" />
         {["left-[3%]", "right-[3%]"].map((side) => (
           <div key={side} aria-hidden className={`pointer-events-none absolute top-0 hidden flex-col items-center xl:flex ${side}`}>
             <span className="h-14 w-px bg-amber-600/70" />
@@ -977,8 +1007,8 @@ export default function MasterWeddingWebsite() {
             </MaskedHeading>
             <p className="mt-3 font-sanskrit text-lg text-amber-800">॥ विवाह संस्कार ॥</p>
             <div className="relative mt-8">
-            <Bloom className="absolute -bottom-10 -right-10 z-10 w-48 -scale-x-100 sm:w-60" sizes="240px" />
-            <Bloom kind="peony" className="absolute -bottom-6 -left-6 z-10 w-20 rotate-[-20deg] sm:w-24" sizes="96px" />
+            <Bloom kind="roses" className="absolute -bottom-8 -right-8 z-10 w-44 rotate-180 sm:w-56" sizes="224px" />
+            <Bloom kind="leaves" className="absolute -bottom-8 -left-8 z-10 w-28 -scale-y-100 sm:w-36" sizes="144px" />
             <div className="relative aspect-[16/10] overflow-hidden rounded-t-[999px] border-[3px] border-amber-300/80 bg-card p-1.5 shadow-paper">
               <div className="relative h-full w-full overflow-hidden rounded-t-[999px]">
                 <WipeReveal className="absolute inset-0">
@@ -1075,8 +1105,9 @@ export default function MasterWeddingWebsite() {
           SCENE 5: THE ROYAL ARCHIVE GALLERY
           ======================================================== */}
       <section id="gallery" className="relative overflow-hidden bg-paper-2 px-6 py-28 sm:py-36">
-        <Bloom className="absolute -left-20 -top-16 w-52 rotate-[160deg] opacity-90 sm:-top-20 sm:w-64" sizes="320px" />
-        <Bloom className="absolute -right-20 -top-16 w-52 -scale-x-100 rotate-[-160deg] opacity-90 sm:-top-20 sm:w-64" sizes="320px" />
+        <Bloom kind="roses" className="absolute left-0 top-0 w-28 sm:w-36 xl:w-72" sizes="288px" />
+        <Bloom kind="strand" className="absolute right-[3%] top-0 hidden w-24 lg:block" sizes="96px" />
+        <Bloom kind="roses" className="absolute right-0 top-0 w-28 -scale-x-100 sm:w-36 lg:hidden" sizes="288px" />
         <div className="mx-auto max-w-6xl">
           <div className="text-center">
             <MaskedHeading>
@@ -1101,8 +1132,8 @@ export default function MasterWeddingWebsite() {
           ======================================================== */}
       <section id="rsvp" className="relative overflow-hidden bg-paper px-6 py-24 sm:py-32">
         <div className="relative mx-auto max-w-2xl">
-          <Bloom className="absolute -left-16 -top-24 z-10 w-40 rotate-[-14deg] sm:-left-44 sm:-top-20 sm:w-64" sizes="288px" />
-          <Bloom kind="peony" className="absolute -bottom-20 -right-4 z-10 w-24 rotate-[20deg] sm:-bottom-12 sm:-right-20 sm:w-32" sizes="144px" />
+          <Bloom kind="roses" className="absolute -left-8 -top-16 z-10 w-28 sm:-left-20 sm:-top-14 sm:w-60" sizes="240px" />
+          <Bloom kind="leaves" className="absolute -bottom-12 -right-6 z-10 w-28 rotate-180 sm:-right-16 sm:w-36" sizes="144px" />
           <motion.div
             initial={{ opacity: 0, y: 30, rotate: -0.6 }}
             whileInView={{ opacity: 1, y: 0, rotate: 0 }}
@@ -1387,11 +1418,10 @@ export default function MasterWeddingWebsite() {
 
             <div aria-hidden className="pointer-events-none relative mt-10 flex items-end justify-between lg:mt-12">
               <div className="relative flex items-end gap-5">
-              <Bloom kind="peony" className="absolute -bottom-4 -right-14 z-10 w-20 rotate-[-12deg] sm:-right-16 sm:w-24" sizes="96px" />
               <Image src="/images/decor/lantern.webp" alt="" aria-hidden width={331} height={700} sizes="96px" className="h-36 w-auto select-none drop-shadow-[0_18px_18px_rgb(70_45_20_/_0.22)] sm:h-56" />
               <Image src="/images/decor/lantern.webp" alt="" aria-hidden width={331} height={700} sizes="72px" className="h-24 w-auto select-none drop-shadow-[0_14px_14px_rgb(70_45_20_/_0.2)] sm:h-40" />
               </div>
-              <Bloom className="relative -mb-4 -mr-6 w-40 shrink-0 -scale-x-100 sm:-mr-4 sm:w-56" sizes="224px" />
+              <Bloom kind="roses" className="relative -mb-2 w-36 shrink-0 rotate-180 sm:w-48" sizes="192px" />
             </div>
           </div>
 
