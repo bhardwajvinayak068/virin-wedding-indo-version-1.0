@@ -2,7 +2,7 @@
 
 import { useState, useRef, useEffect, useCallback } from "react";
 import Image from "next/image";
-import { AnimatePresence, motion } from "framer-motion";
+import { motion } from "framer-motion";
 import Lenis from "lenis";
 import CustomCursor from "@/components/CustomCursor";
 import RoyalPreloader from "@/components/RoyalPreloader";
@@ -141,6 +141,7 @@ const WEDDING_TIMESTAMP = new Date("2027-01-16T19:30:00+05:30").getTime();
 export default function MasterWeddingWebsite() {
   // Opening State (Pinterest Diagonal Flaps Unboxing & Royal Envelope Gateway)
   const [isUnsealed, setIsUnsealed] = useState(false);
+  const [showGateway, setShowGateway] = useState(true);
 
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
@@ -474,6 +475,7 @@ export default function MasterWeddingWebsite() {
   const handleReseal = () => {
     window.scrollTo({ top: 0, behavior: "instant" });
     setIsUnsealed(false);
+    setShowGateway(true);
   };
 
   const toggleMusic = () => {
@@ -515,15 +517,15 @@ export default function MasterWeddingWebsite() {
       <RoyalPreloader />
 
       {/* Romantic Sealed Envelope Gateway Portal */}
-      <AnimatePresence>
-        {!isUnsealed && (
-          <RoyalEnvelopeGateway
-            onUnseal={handleGatewayUnseal}
-            isPlayingMusic={isPlaying}
-            onToggleMusic={toggleMusic}
-          />
-        )}
-      </AnimatePresence>
+      {/* Mounted until it has fully faded; re-sealing mounts a fresh one */}
+      {showGateway && (
+        <RoyalEnvelopeGateway
+          onUnseal={handleGatewayUnseal}
+          onDone={() => setShowGateway(false)}
+          isPlayingMusic={isPlaying}
+          onToggleMusic={toggleMusic}
+        />
+      )}
 
       {/* Contextual Custom Cursor for Desktop */}
       <CustomCursor />

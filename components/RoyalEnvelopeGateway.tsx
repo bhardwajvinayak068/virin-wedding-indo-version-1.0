@@ -7,7 +7,10 @@ import { LotusIcon } from "@/components/ui/icons";
 import { palette, alpha } from "@/lib/palette";
 
 interface RoyalEnvelopeGatewayProps {
+  /** The hero should start: the card's paper is still opening over it. */
   onUnseal: () => void;
+  /** The envelope has fully faded out and can be removed from the page. */
+  onDone: () => void;
   isPlayingMusic: boolean;
   onToggleMusic: () => void;
 }
@@ -56,8 +59,9 @@ const SPECKS = Array.from({ length: 12 }, (_, i) => ({
   delay: (i % 6) * 0.9,
 }));
 
-export default function RoyalEnvelopeGateway({ onUnseal, isPlayingMusic, onToggleMusic }: RoyalEnvelopeGatewayProps) {
+export default function RoyalEnvelopeGateway({ onUnseal, onDone, isPlayingMusic, onToggleMusic }: RoyalEnvelopeGatewayProps) {
   const [stage, setStage] = useState<Stage>("tied");
+  const [leaving, setLeaving] = useState(false);
   const [flapBehind, setFlapBehind] = useState(false);
   const timers = useRef<number[]>([]);
   const audioRef = useRef<AudioContext | null>(null);
@@ -142,9 +146,13 @@ export default function RoyalEnvelopeGateway({ onUnseal, isPlayingMusic, onToggl
       later(850, () => setFlapBehind(true)); // the flap passes the vertical, so it now sits behind the card
       later(1250, () => setStage("rising"));
       later(2450, () => setStage("unfolding"));
-      later(2850, onUnseal); // hero starts while the paper is still opening, so there is no empty beat
+      later(2850, () => {
+        onUnseal(); // hero starts while the paper is still opening, so there is no empty beat
+        setLeaving(true); // fade out and stop catching taps
+      });
+      later(3400, onDone); // fully faded: the page removes the envelope
     });
-  }, [stage, untie, playUnseal, onUnseal]);
+  }, [stage, untie, playUnseal, onUnseal, onDone]);
 
   const onBowDrag = (_: unknown, info: PanInfo) => {
     if (Math.hypot(info.offset.x, info.offset.y) > 36) untie();
@@ -158,13 +166,17 @@ export default function RoyalEnvelopeGateway({ onUnseal, isPlayingMusic, onToggl
   return (
     <motion.div
       data-gateway
-      className="fixed inset-0 z-50 flex select-none flex-col items-center justify-center gap-7 overflow-hidden px-4 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-20"
+      className={`fixed inset-0 z-50 flex select-none flex-col items-center justify-center gap-7 overflow-hidden px-4 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-20 ${leaving ? "pointer-events-none" : ""}`}
       style={{
         backgroundColor: palette.velvet,
         backgroundImage: `radial-gradient(ellipse 75% 55% at 50% 46%, ${palette.velvetLift} 0%, ${palette.velvet} 55%, ${palette.velvetDeep} 100%)`,
       }}
-      exit={{ opacity: 0 }}
+      initial={{ opacity: 1 }}
+      animate={{ opacity: leaving ? 0 : 1 }}
       transition={{ duration: 0.5, ease: "easeOut" }}
+      // From the moment it starts fading, taps go straight to the page underneath.
+      aria-hidden={leaving || undefined}
+      data-leaving={leaving || undefined}
     >
       {/* drifting gold specks in the light */}
       <div aria-hidden className="pointer-events-none absolute inset-0">
